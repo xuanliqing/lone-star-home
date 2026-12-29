@@ -96,7 +96,11 @@ function chooseBackground(background){
  if(wasAutomatic)toast('已切换为手动模式，可在个性设置中重新开启自动切换。');
 }
 function applyTheme(){
+ const previous=document.body.dataset.background;
  document.body.dataset.background=state.settings.background;
+ if(previous!==state.settings.background&&document.body.hasAttribute('data-ready')){
+  document.body.dispatchEvent(new Event('scenechange'));
+ }
  applyThemeGlyphs();
  $('meta[name="theme-color"]').content=state.settings.background==='night'?'#101411':'#efe7d6';
  $$('[data-action="background"]').forEach(button=>{button.title=(state.settings.background==='night'?'切换到白天界面':'切换到夜间界面')+(state.settings.autoTheme?'（关闭自动切换）':'');});
@@ -107,16 +111,21 @@ function applyTheme(){
 function applySettings(){
  syncAutomaticTheme();applyTheme();document.body.classList.toggle('reduce-motion',!state.settings.motion);
  window.homeAssistant?.configure({visible:state.settings.assistant,motion:state.settings.motion&&state.settings.assistantMotion,scene:state.settings.assistantScene});
- const engine=ENGINES[state.settings.engine];$('#search-form').action=engine.url;$('#search-input').name=engine.param;$('#search-form').target=state.settings.newTab?'_blank':'_self';
+ const engine=ENGINES[state.settings.engine];
+ $('#engine-display').textContent=state.settings.engine==='duckduckgo'?'Duck':engine.name;
+ $('#engine-display').lang=state.settings.engine==='baidu'?'zh-CN':'en';$('#search-form').action=engine.url;$('#search-input').name=engine.param;$('#search-form').target=state.settings.newTab?'_blank':'_self';
  $$('.engines button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.engine===state.settings.engine)));
  $$('.shortcut-anchor,.featured-link,.bookmark-link,.service-link').forEach(a=>a.target=state.settings.newTab?'_blank':'_self');renderServices();updateClock();
 }
 function updateClock(){
  const now=new Date(),hour=now.getHours(),hh=String(state.settings.clock24?hour:hour%12||12).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0');
+ $('#clock-arc').style.strokeDashoffset=String(60-now.getSeconds());
+ const date=now.toLocaleDateString('sv-SE');
+ $('#header-date').textContent=date.replaceAll('-','/')+' '+hh+':'+mm+(state.settings.clock24?'':hour<12?' AM':' PM');
  $('#clock').innerHTML=`${hh}:${mm}${state.settings.showSeconds?`<span class="clock-seconds">${String(now.getSeconds()).padStart(2,'0')}</span>`:''}`;
  $('#clock').dateTime=now.toISOString();$('#clock').setAttribute('aria-label',`当前时间 ${hour}点${now.getMinutes()}分`);
  const greeting=hour<5?'夜深了':hour<11?'早上好':hour<14?'中午好':hour<18?'午后好':'晚上好';$('#greeting').textContent=`${greeting}，${state.settings.name}。`;
- $('#date').textContent=now.toLocaleDateString('sv-SE').replaceAll('-','/')+' · '+now.toLocaleDateString('zh-CN',{weekday:'long'});$('#date').dateTime=now.toLocaleDateString('sv-SE');
+ $('#date').textContent=date.replaceAll('-','/')+' · '+now.toLocaleDateString('zh-CN',{weekday:'long'});$('#date').dateTime=date;
  $('#time-zone').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll('_',' ')+(state.settings.clock24?'':hour<12?' / AM':' / PM');
 }
 function renderServices(){
@@ -127,13 +136,15 @@ function renderServices(){
  });
 }
 function renderLinks(){
- const planes=[['1182,386 1491,383 1491,533 1180,521','311,150','squad'],['1506,383 1886,380 1886,546 1506,532','380,166','operator']];
- $('#shortcut-grid').innerHTML=planes.map(([p,size,symbol],i)=>{const l=state.links[i];return l?`<article class="tile paper plane shortcut-card primary-${i}" data-plane="${p}" data-size="${size}"><a class="shortcut-anchor" data-link-id="${esc(l.id)}" href="${esc(l.url)}" target="${state.settings.newTab?'_blank':'_self'}" rel="noopener noreferrer" aria-label="打开 ${esc(l.name)}"><span class="tile-title" data-title="${esc(l.name)}" aria-label="${esc(l.name)}">${esc(l.name)}</span><span class="project">Pioneer Project</span><span class="tile-label" title="${esc(l.label||CATEGORIES[l.category])}"><span class="tile-label-text">${esc(l.label||CATEGORIES[l.category])}</span><i></i></span><span class="orbit"><svg aria-hidden="true"><use href="#i-${symbol}" data-theme-icon="${symbol}"/></svg></span><span class="edge-mark" aria-hidden="true">≡</span></a><button class="edit-shortcut" data-edit-link="${esc(l.id)}" aria-label="编辑 ${esc(l.name)}">✎</button></article>`:`<button class="tile paper plane" data-plane="${p}" data-size="${size}" data-open="add-link"><span class="tile-title">Add site</span><span class="tile-label">添加网站<i></i></span></button>`;}).join('');
- $('#featured-links').innerHTML=[2,3].map((i)=>{const l=state.links[i];return l?`<div class="featured-slot"><a class="featured-link featured-${i}" data-link-id="${esc(l.id)}" href="${esc(l.url)}" target="${state.settings.newTab?'_blank':'_self'}" rel="noopener noreferrer" aria-label="打开 ${esc(l.name)}"><small>QUICK ACCESS</small><strong>${esc(l.name)}</strong></a><button class="edit-featured" data-edit-link="${esc(l.id)}" aria-label="编辑 ${esc(l.name)}" title="编辑网站">✎</button></div>`:'<button class="featured-link featured-empty" data-open="add-link">＋ 添加快捷网站</button>';}).join('');
+ $('#link-count').textContent=String(state.links.length).padStart(2,'0');
+ const planes=[['0 233 290 393','311,150','squad'],['245 529 290 393','380,166','operator']];
+ $('#shortcut-grid').innerHTML=planes.map(([p,size,symbol],i)=>{const l=state.links[i];return l?`<article class="tile paper plane shortcut-card primary-${i}" data-panel="${p}" data-size="${size}"><a class="shortcut-anchor" data-link-id="${esc(l.id)}" href="${esc(l.url)}" target="${state.settings.newTab?'_blank':'_self'}" rel="noopener noreferrer" aria-label="打开 ${esc(l.name)}"><span class="tile-title" data-title="${esc(l.name)}" aria-label="${esc(l.name)}">${esc(l.name)}</span><span class="project">Pioneer Project</span><span class="tile-label" title="${esc(l.label||CATEGORIES[l.category])}"><span class="tile-label-text">${esc(l.label||CATEGORIES[l.category])}</span><i></i></span><span class="orbit"><svg aria-hidden="true"><use href="#i-${symbol}" data-theme-icon="${symbol}"/></svg></span><span class="edge-mark" aria-hidden="true">≡</span></a><button class="edit-shortcut" data-edit-link="${esc(l.id)}" aria-label="编辑 ${esc(l.name)}">✎</button></article>`:`<button class="tile paper plane" data-panel="${p}" data-size="${size}" data-open="add-link"><span class="tile-title">Add site</span><span class="tile-label">添加网站<i></i></span></button>`;}).join('');
+ $('#featured-links').innerHTML=[2,3].map((i)=>{const l=state.links[i];return l?`<div class="featured-slot"><a class="featured-link featured-${i}" data-link-id="${esc(l.id)}" href="${esc(l.url)}" target="${state.settings.newTab?'_blank':'_self'}" rel="noopener noreferrer" aria-label="打开 ${esc(l.name)}"><span class="banner-illustration" aria-hidden="true"><svg viewBox="0 0 184 110"><use href="#banner-${i}"/></svg></span><small>QUICK ACCESS</small><strong>${esc(l.name)}</strong></a><button class="edit-featured" data-edit-link="${esc(l.id)}" aria-label="编辑 ${esc(l.name)}" title="编辑网站">✎</button></div>`:'<button class="featured-link featured-empty" data-open="add-link">＋ 添加快捷网站</button>';}).join('');
  applyThemeGlyphs();$$('.plane').forEach(project);resizeStage();
 }
 function renderTodos(){
- const completed=state.todos.filter(t=>t.done).length;$('#mission-summary').textContent=state.todos.length?`${completed} / ${state.todos.length} 已完成`:'';$('#todo-count').textContent=state.todos.length?`${completed} / ${state.todos.length} 已完成`:'今日待办';
+ const completed=state.todos.filter(t=>t.done).length;$('#open-count').textContent=String(state.todos.length-completed);
+ $('#mission-summary').textContent=state.todos.length?`${completed} / ${state.todos.length} 已完成`:'';$('#todo-count').textContent=state.todos.length?`${completed} / ${state.todos.length} 已完成`:'今日待办';
  $('#todo-list').innerHTML=state.todos.length?state.todos.map(t=>`<li class="todo-row ${t.done?'done':''}"><label><input type="checkbox" data-todo="${esc(t.id)}" ${t.done?'checked':''}><span>${esc(t.text)}</span></label><button class="todo-remove" data-remove-todo="${esc(t.id)}" aria-label="删除待办 ${esc(t.text)}">×</button></li>`).join(''):'<li class="todo-empty">今天，想先完成哪一件事？</li>';
  $('#clear-completed').hidden=completed===0;
 }
@@ -141,7 +152,9 @@ $('#todo-form').addEventListener('submit',e=>{e.preventDefault();const text=$('#
 document.addEventListener('change',e=>{const id=e.target.dataset.todo;if(!id)return;const todo=state.todos.find(t=>t.id===id);if(todo){todo.done=e.target.checked;save();renderTodos();$(`[data-todo="${id}"]`)?.focus();}});
 let noteTimer;
 $('#note').value=state.note;
-function noteCount(){$('#note-count').textContent=`${$('#note').value.length} / 12000`;}
+function noteCount(){
+ $('#note-lines').textContent=String($('#note').value.split(/\r?\n/).filter(line=>line.trim()).length);
+ $('#note-count').textContent=`${$('#note').value.length} / 12000`;}
 function persistNote(){clearTimeout(noteTimer);state.note=$('#note').value;$('#note-status').textContent=save()?'已保存在此设备':'尚未保存，请导出备份';}
 $('#note').addEventListener('input',()=>{state.note=$('#note').value;$('#note-status').textContent='正在保存…';noteCount();clearTimeout(noteTimer);noteTimer=setTimeout(persistNote,350);});
 $('#note').addEventListener('blur',()=>{if(noteTimer)persistNote();});addEventListener('pagehide',()=>{if(noteTimer)persistNote();});
@@ -159,6 +172,7 @@ function renderFocus(){
  const m=String(Math.floor(remaining/60)).padStart(2,'0'),s=String(remaining%60).padStart(2,'0');$('#focus-time').textContent=m+':'+s;$('#focus-minutes').textContent=m;
  $('#focus-state').textContent=state.focus.running?'Ⅱ 暂停专注':remaining===0?'↻ 再次开始':remaining<state.focus.duration?'▶ 继续专注':'▶ 开始专注';
  $('#focus-toggle').setAttribute('aria-label',(state.focus.running?'暂停专注':remaining===0?'再次开始专注':remaining<state.focus.duration?'继续专注':'开始专注')+` ${m} 分 ${s} 秒`);
+ $('#focus-toggle').setAttribute('aria-pressed',String(state.focus.running));
  $('#focus-progress').style.strokeDashoffset=String(100-remaining/state.focus.duration*100);
 }
 $('#focus-toggle').addEventListener('click',()=>{if(state.focus.running){state.focus.remaining=focusSeconds();state.focus.running=false;state.focus.endsAt=null;}else{if(state.focus.remaining===0){state.focus.duration=state.settings.focusMinutes*60;state.focus.remaining=state.focus.duration;}state.focus.running=true;state.focus.endsAt=Date.now()+state.focus.remaining*1000;}save();renderFocus();});
@@ -214,15 +228,18 @@ function settings(){
  const bindings={'setting-assistant':['assistant',e=>e.checked],'setting-assistant-scene':['assistantScene',e=>e.checked],'setting-assistant-motion':['assistantMotion',e=>e.checked],'setting-autotheme':['autoTheme',e=>e.checked],'setting-name':['name',e=>e.value.trim()||'博士'],'setting-engine':['engine',e=>e.value],'setting-newtab':['newTab',e=>e.checked],'setting-seconds':['showSeconds',e=>e.checked],'setting-clock24':['clock24',e=>e.checked],'setting-motion':['motion',e=>e.checked],'setting-focus':['focusMinutes',e=>Number(e.value)]};
  for(const [id,[key,read]] of Object.entries(bindings))$('#'+id).addEventListener('change',e=>{state.settings[key]=read(e.target);if(key==='focusMinutes'&&!state.focus.running){state.focus.duration=state.settings.focusMinutes*60;state.focus.remaining=state.focus.duration;renderFocus();}save();applySettings();});
 }
-function help(){showModal('从这里开始','QUICK GUIDE',`<ol class="help-list"><li><strong>搜索与直达</strong><br>选择搜索引擎后按 Enter。输入完整网址可直接访问；按 <kbd>/</kbd> 或 <kbd>Ctrl / ⌘ K</kbd> 聚焦搜索。</li><li><strong>打造自己的收藏</strong><br>首页展示收藏列表的前四个网站。点击「网站收藏」查看全部、添加网站或调整顺序；点击卡片编辑按钮或右键入口可修改名称、网址；「个性设置 → 网站入口」也可编辑邮箱与翻译。</li><li><strong>一段专注时间</strong><br>点击圆形仪表开始或暂停，点击 ↺ 重置。计时在刷新后继续，时长可在设置中调整。</li><li>${location.protocol==='chrome-extension:'?'<strong>扩展新标签页</strong><br>新建标签页即可进入孤星主页，无需启动预览服务。要在启动 Chrome 时显示它，在浏览器「设置 → 启动时」选择「打开新标签页」。原网页的数据可在个性设置中通过导出、导入备份迁移。':'<strong>设为浏览器主页</strong><br>推荐使用随项目提供的 Chrome 扩展版，加载后新标签页直接显示此主页，无需本地服务。普通网页版也可以复制本页地址，在浏览器「设置 → 启动时 → 打开特定网页」中添加。'}</li><li><strong>数据与天气</strong><br>个人内容仅保存在本机；搜索仅在提交时发送到所选引擎。添加城市后，天气使用 <a class="source-link" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> 的数据，不申请设备位置权限。</li></ol><div class="form-actions"><a class="text-button" href="original.html" target="_blank" rel="noopener noreferrer">查看原始 UI 复刻 ↗</a><button class="action-button" data-action="close">开始使用</button></div>`);}
+function help(){showModal('从这里开始','QUICK GUIDE',`<ol class="help-list"><li><strong>搜索与直达</strong><br>选择搜索引擎后按 Enter。输入完整网址可直接访问；按 <kbd>/</kbd> 或 <kbd>Ctrl / ⌘ K</kbd> 聚焦搜索。</li><li><strong>打造自己的收藏</strong><br>首页展示收藏列表的前四个网站。点击「网站收藏」查看全部、添加网站或调整顺序；点击铅笔或右键入口可修改名称、标签和网址。「个性设置 → 网站入口」也可编辑邮箱与翻译。</li><li><strong>主页概览</strong><br>顶部依次显示收藏总数、未完成待办数和便签的非空行数。点击数字即可打开对应工具。</li><li><strong>一段专注时间</strong><br>点击圆形仪表开始或暂停，点击表盘左侧的 ＋ 重置。计时在刷新后继续，时长可在设置中调整。</li><li>${location.protocol==='chrome-extension:'?'<strong>扩展新标签页</strong><br>新建标签页即可进入孤星主页，无需启动预览服务。要在启动 Chrome 时显示它，在浏览器「设置 → 启动时」选择「打开新标签页」。原网页的数据可在个性设置中通过导出、导入备份迁移。':'<strong>设为浏览器主页</strong><br>推荐使用随项目提供的 Chrome 扩展版，加载后新标签页直接显示此主页，无需本地服务。普通网页版也可以复制本页地址，在浏览器「设置 → 启动时 → 打开特定网页」中添加。'}</li><li><strong>数据与天气</strong><br>个人内容仅保存在本机；搜索仅在提交时发送到所选引擎。添加城市后，天气使用 <a class="source-link" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> 的数据，不申请设备位置权限。</li></ol><div class="form-actions"><a class="text-button" href="original.html" target="_blank" rel="noopener noreferrer">查看原始 UI 复刻 ↗</a><button class="action-button" data-action="close">开始使用</button></div>`);}
 
 let weatherStatus='',weatherPending=false,weatherRequest=0,cityResults=[];
 const cityKey=c=>c?`${c.latitude},${c.longitude}`:'';
 function describeWeather(code){if(code===0)return ['晴','sun'];if([1,2,3].includes(code))return ['多云','cloud'];if([45,48].includes(code))return ['雾','cloud'];if(code>=71&&code<=77||code===85||code===86)return ['雪','cloud'];if(code>=95)return ['雷雨','rain'];if(code>=51&&code<=67||code>=80&&code<=82)return ['雨','rain'];return ['天气','cloud'];}
 function renderWeather(){
- $('#weather-badge').textContent=state.city&&state.weather?Math.round(state.weather.temp)+'°':'—°';
+ const badge=state.city&&state.weather?.cityKey===cityKey(state.city)?state.weather:null;
+ $('.weather-icon use').setAttribute('href','#i-'+(badge?describeWeather(badge.code)[1]:'sun'));
+ $('.base-badge').setAttribute('aria-label',badge?state.city.name+' '+describeWeather(badge.code)[0]+' '+Math.round(badge.temp)+'度':'设置天气城市');
+ $('#weather-badge').textContent=badge?Math.round(badge.temp)+'°':'—°';
  const box=$('#weather-content');if(!state.city){box.innerHTML='<svg class="weather-symbol" aria-hidden="true"><use href="#i-sun"/></svg><button class="set-city" data-open="weather">添加天气城市 ＋</button>';return;}
- const w=state.weather&&state.weather.cityKey===cityKey(state.city)?state.weather:null;
+ const w=badge;
  if(!w){box.innerHTML=`<svg class="weather-symbol" aria-hidden="true"><use href="#i-cloud"/></svg><button class="set-city" data-open="weather">${esc(state.city.name)} ⌖</button><p class="weather-error">${weatherStatus||'正在获取天气…'}</p>${weatherPending?'':'<button class="text-button" data-action="refresh-weather">重新获取</button>'}`;return;}
  const [desc,symbol]=describeWeather(w.code),stale=Date.now()-w.updated>3600000;
  box.innerHTML=`<div class="weather-reading"><strong>${Math.round(w.temp)}°</strong><svg class="weather-symbol" aria-hidden="true"><use href="#i-${symbol}" data-theme-icon="${symbol}"/></svg></div><div class="weather-caption"><b>${esc(state.city.name)} · ${desc}</b><span>${Math.round(w.low)}° / ${Math.round(w.high)}°</span></div><div class="weather-source"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">OPEN-METEO</a><button class="weather-refresh" data-action="refresh-weather" aria-label="刷新天气">${weatherPending?'更新中':new Date(w.updated).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})+' 更新 ↻'}</button></div>${weatherStatus||stale?`<p class="weather-error">${weatherStatus||'上次获取的数据，点击刷新更新。'}</p>`:''}`;
@@ -258,6 +275,7 @@ document.addEventListener('click',e=>{
  case 'assistant-interact':window.homeAssistant?.interact();break;
  case 'assistant-motion':state.settings.assistantMotion=!(state.settings.assistantMotion&&state.settings.motion);if(state.settings.assistantMotion)state.settings.motion=true;save();applySettings();break;
  case 'close-workspace':$('#workspace-modal').close();break;
+ case 'focus-search':$('#search-input').focus();break;
  case 'note':$('#note').focus();break;
  case 'hide-interface':{const hidden=document.body.classList.toggle('scenery-only');$('.restore-interface').hidden=!hidden;break;}
  case 'background':chooseBackground(state.settings.background==='day'?'night':'day');break;
@@ -280,7 +298,7 @@ document.addEventListener('contextmenu',e=>{
  e.preventDefault();openModal(a.dataset.serviceId?'edit-service':'edit-link',a.dataset.serviceId||a.dataset.linkId);
 });
 function renderAll(){applySettings();renderLinks();renderTodos();noteCount();renderFocus();renderWeather();}
-renderAll();if(state.city&&(!state.weather||Date.now()-state.weather.updated>1800000))fetchWeather();
+renderAll();document.body.dataset.ready='';if(state.city&&(!state.weather||Date.now()-state.weather.updated>1800000))fetchWeather();
 function syncSavedShortcuts(raw){
  if(!raw)return;
  try{
@@ -294,42 +312,45 @@ function syncSavedShortcuts(raw){
 addEventListener('storage',event=>{if(event.key===KEY)syncSavedShortcuts(event.newValue);});
 addEventListener('focus',()=>{syncAutomaticTheme();try{syncSavedShortcuts(localStorage.getItem(KEY));}catch{}});
 
-// The lower two rows share one camera. Horizontal edges meet at the same
-// vanishing point; adjacent cards no longer bend at their seams.
-function lowerSurfacePoint(x,y){
- const leftHeight=300,rightHeight=357,surfaceWidth=770,surfaceHeight=355;
- const perspective=(1-leftHeight/rightHeight)/surfaceWidth;
- const scaleX=766*leftHeight/(surfaceWidth*rightHeight);
- const horizon=545-35*leftHeight/(rightHeight-leftHeight);
- const depth=1-perspective*x;
- return [1216+scaleX*x/depth,horizon+(545-horizon+y*leftHeight/surfaceHeight)/depth];
-}
-function project(el) {
- let points;
- if(el.dataset.surfaceRect){
-  const [x,y,width,height]=el.dataset.surfaceRect.split(',').map(Number);
-  points=[[x,y],[x+width,y],[x+width,y+height],[x,y+height]].map(([u,v])=>lowerSurfacePoint(u,v));
- }else points=el.dataset.plane.split(' ').map(p=>p.split(',').map(Number));
- // Enlarge the whole right composition toward the observatory. Apply the same
- // adjustment after projection so the lower cards keep their shared camera.
- points=points.map(([x,y])=>[2070+(x-2070)*1.075,500+(y-500)*1.05]);
- const [w,h]=el.dataset.size.split(',').map(Number);
- el.style.width=w+'px';el.style.height=h+'px';
- const src=[[0,0],[w,0],[w,h],[0,h]], A=[],B=[];
- src.forEach(([x,y],i)=>{const [u,v]=points[i];A.push([x,y,1,0,0,0,-u*x,-u*y],[0,0,0,x,y,1,-v*x,-v*y]);B.push(u,v)});
- for(let i=0;i<8;i++){let best=i;for(let j=i+1;j<8;j++)if(Math.abs(A[j][i])>Math.abs(A[best][i]))best=j;[A[i],A[best]]=[A[best],A[i]];[B[i],B[best]]=[B[best],B[i]];const d=A[i][i];for(let k=i;k<8;k++)A[i][k]/=d;B[i]/=d;for(let j=0;j<8;j++)if(j!==i){const m=A[j][i];for(let k=i;k<8;k++)A[j][k]-=m*A[i][k];B[j]-=m*B[i]}}
- const [a,b,c,d,e,f,g,k]=B;el.style.transform=`matrix3d(${a},${d},0,${g},${b},${e},0,${k},0,0,1,0,${c},${f},0,1)`;
+// In the supplied 1540-wide still, each row converges on the same horizon.
+// Author horizontal edges by the height they cross at the left reference line.
+// Project the card content and both of its edges with one perspective divide.
+function project(el){
+ const [x0,x1,top,bottom]=el.dataset.panel.split(' ').map(Number);
+ const [width,height]=el.dataset.size.split(',').map(Number);
+ const horizon=309, vanishingDistance=2630;
+ const near=1+x0/vanishingDistance, far=1+x1/vanishingDistance;
+ const x=888+x0, y=horizon+(top-horizon)*near;
+ const depth=(near/far-1)/width;
+ const dx=((888+x1)*near/far-x)/width;
+ const dy=horizon*depth;
+ const scale=2120/1540;
+ el.style.width=width+'px';
+ el.style.height=height+'px';
+ el.style.transform='matrix3d('+[
+  dx*scale,dy*scale,0,depth, 0,(bottom-top)*near/height*scale,0,0,
+  0,0,1,0, x*scale,y*scale,0,1
+ ].join(',')+')';
 }
 
 function resizeStage(){
  const stage=$('#stage');
- // Size the layout at its displayed resolution instead of scaling a transformed ancestor.
- // Individual cards retain their reference perspective; mobile returns to normal flow.
- const mobile=matchMedia('(max-width:900px) and (orientation:portrait)').matches;
- stage.style.zoom=mobile?'1':String(Math.min(innerWidth/stage.offsetWidth,innerHeight/stage.offsetHeight));
- stage.style.transform='none';
- stage.style.margin='0';
+ const compact=matchMedia('(max-width:900px) and (orientation:portrait)').matches;
+ // On wide monitors keep the two docks aligned to the screen edges. On 16:9
+ // bring the right controls slightly nearer the centre to fill the extra height.
+ const width=innerWidth,height=innerHeight;
+ const zoom=compact?1:Math.min(width/2120,height/1002);
+ const virtualWidth=compact?width:width/zoom, virtualHeight=height/zoom;
+ stage.style.zoom=String(zoom);
+ stage.style.width=compact?'100%':virtualWidth+'px';
+ stage.style.height=compact?'auto':virtualHeight+'px';
+ const extra=Math.max(0,virtualHeight-1002);
+ const size=Math.min(1.125,1+extra/1680);
+ stage.style.setProperty('--dock-size',size);
+ stage.style.setProperty('--headroom',Math.round((extra-1002*(size-1))*.45)+'px');
+ stage.style.setProperty('--footroom',Math.round(extra*.83)+'px');
 }
-addEventListener('resize',resizeStage);resizeStage();
+addEventListener('resize',resizeStage);
+resizeStage();
 function openWorkspace(view){$('#todo-workspace').hidden=view!=='todos';$('#weather-workspace').hidden=view!=='weather-info';$('#workspace-title').textContent=view==='todos'?'今日待办':'当地天气';$('#workspace-modal').showModal();}
-function historyPanel(){showModal('最近搜索','SEARCH HISTORY',`<div id="history-list">${state.recent.length?state.recent.map((q,i)=>`<button class="history-item" data-recent="${i}">↗ ${esc(q)}</button>`).join(''):'<p class="empty-message">还没有搜索记录，从终端开始一次搜索吧。</p>'}</div><div class="form-actions"><button class="text-button" data-action="clear-recent">清空搜索记录</button></div>`);}
+function historyPanel(){showModal('最近搜索','SEARCH HISTORY',`<div id="history-list">${state.recent.length?state.recent.map((q,i)=>`<button class="history-item" data-recent="${i}">↗ ${esc(q)}</button>`).join(''):'<p class="empty-message">还没有搜索记录，在主页搜索后可以在这里查看。</p>'}</div><div class="form-actions"><button class="text-button" data-action="clear-recent">清空搜索记录</button></div>`);}

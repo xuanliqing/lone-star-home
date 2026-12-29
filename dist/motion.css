@@ -1,5 +1,3 @@
-/* Tianxiang / Star Trail observation study. Geometry and readable type stay fixed.
-   Every loop shares a pause state; no continuously running JS renderer. */
 :root{--ambient-play:running}
 .ambient-loop{animation-play-state:var(--ambient-play)!important}
 
@@ -29,19 +27,6 @@
 @keyframes glass-caustic{0%,100%{transform:translate(0,0);opacity:.84}32%{transform:translate(-6px,10px);opacity:.56}67%{transform:translate(4px,-7px);opacity:1}}
 @keyframes edge-reflection{0%,100%{stroke-dashoffset:0;opacity:.6}50%{stroke-dashoffset:-48;opacity:.2}}
 
-/* Ink light follows the channels, independently from the icon silhouette. */
-.squad-signal{opacity:.78;animation:channel-sweep 8s linear infinite;animation-delay:-1s}
-.operator-signal{opacity:.72;animation:channel-sweep 10s linear infinite reverse;animation-delay:-4s}
-@keyframes channel-sweep{0%,14%{stroke-dashoffset:14;opacity:0}20%,70%{opacity:.8}88%,100%{stroke-dashoffset:-100;opacity:0}}
-.shortcut-card .orbit::after{
- content:"";position:absolute;inset:7%;border-radius:50%;pointer-events:none;
- border:1px solid transparent;border-top-color:rgba(192,132,61,.28);border-right-color:rgba(192,132,61,.07);
- animation:orbit-revolve 26s linear infinite;animation-play-state:var(--ambient-play);
-}
-.shortcut-card.primary-1 .orbit::after{animation-duration:34s;animation-direction:reverse;animation-delay:-12s}
-.base-fill-phase{opacity:0;animation:printed-inversion 14s ease-in-out infinite;animation-delay:-3s}
-@keyframes printed-inversion{0%,30%,100%{opacity:0}41%,59%{opacity:1}71%{opacity:0}}
-
 /* Separate mechanical assemblies and their phased ring illumination. */
 .mechanism-rotor{transform-origin:center;animation:orbit-revolve 18s linear infinite}
 .headhunt-rings,.headhunt-pointer{transform-box:view-box;transform-origin:60px 60px}
@@ -52,16 +37,59 @@
 .headhunt .dark-orbit::before{animation-delay:-3.4s}
 .store-tile .dark-orbit::before{animation-delay:-6s;animation-duration:11s}
 @keyframes mechanism-halo{0%,100%{transform:scale(.94);opacity:.48}50%{transform:scale(1.12);opacity:1}}
-.weather-sun{display:inline-block;transform-origin:center;animation:orbit-revolve 72s linear infinite}
-.note-constellation{animation:constellation-breathe 9s ease-in-out infinite;animation-delay:-2s}
-@keyframes orbit-revolve{from{rotate:0deg}to{rotate:360deg}}
-@keyframes constellation-breathe{0%,100%{opacity:.72}50%{opacity:1}}
 
-body.motion-paused,body:has(dialog[open]),body:has(#search-input:focus,#note:focus){--ambient-play:paused}
-.recruit-choice:is(:hover,:focus-visible){--ambient-play:paused}
-body.reduce-motion .ambient-loop,
-body.reduce-motion .shortcut-card .orbit::after,
-body.reduce-motion .dark-orbit::before{animation:none!important}
-@media(prefers-reduced-motion:reduce){
- .ambient-loop,.shortcut-card .orbit::after,.dark-orbit::before{animation:none!important}
-}
+@keyframes orbit-revolve{from{rotate:0deg}to{rotate:360deg}}
+/* The glint passes behind the globe. A second elliptical motion keeps the satellite on the dial. */
+.epicycle{animation:satellite 12s linear infinite}
+@keyframes satellite{from{transform:scaleY(1.18) rotate(0)}to{transform:scaleY(1.18) rotate(360deg)}}
+.limb{animation:limb 8s ease-in-out infinite}
+@keyframes limb{0%,100%{opacity:.45}46%{opacity:1;transform:scaleX(.84)}}
+.dial-transmission{animation:transmission 10.4s steps(1,end) infinite;opacity:0;filter:drop-shadow(1px 1px 0 #dd5954) drop-shadow(-1px -1px 0 #408d94)}
+@keyframes transmission{0%,57%,60%,67%,72%,100%{opacity:0}58%,62%,70%{opacity:.85;stroke-dashoffset:23}65%,71%{opacity:.7;stroke-dashoffset:7}}
+.dial-plus:hover span{transform:rotate(90deg)}
+.dial-plus span{transition:transform .32s}
+.sanity-dial[aria-pressed=true] .dial-spectrum-glint{animation-duration:3.6s}
+.sanity-dial[aria-pressed=true] .epicycle{animation-duration:6s}
+/* Lunar phases follow the same beat, with distinct rests. */
+.half-moon{transform-origin:116px 64px;animation:moon-turn 6s ease-in-out infinite}
+@keyframes moon-turn{0%,16%,100%{transform:scaleX(1)}38%,62%{transform:scaleX(-1)}}
+.squad-signal{animation:channel-trace 6s linear infinite}
+@keyframes channel-trace{0%,20%{stroke-dashoffset:14;opacity:0}25%,66%{opacity:.95}75%,100%{opacity:0;stroke-dashoffset:-100}}
+.operator-core,.operator-crown,.operator-eclipse{transform-origin:60px 60px}
+.operator-core{animation:aperture 7s ease-in-out infinite}
+.operator-crown{animation:register 7s ease-in-out infinite}
+.operator-eclipse{opacity:0;animation:inset 7s ease-in-out infinite}
+.moonlight{animation:moonlight 7s ease-in-out infinite}
+@keyframes moonlight{0%,31%,92%,100%{fill-opacity:1}46%,74%{fill-opacity:.02}}
+@keyframes aperture{0%,31%,100%{transform:scale(1)}42%,49%{transform:scale(1.32)}58%,68%{transform:scale(.75)}}
+@keyframes register{0%,35%{transform:rotate(0)}52%,62%{transform:rotate(225deg)}80%,100%{transform:rotate(360deg)}}
+@keyframes inset{0%,29%,75%,100%{opacity:0;transform:scale(.1)}50%,66%{opacity:1;transform:scale(.8)}}
+.moon-high,.moon-mid,.moon-low{transform-box:fill-box;transform-origin:center bottom;animation:lunar-rise 6s ease-in-out infinite}
+.moon-mid{animation-delay:-.42s}
+.moon-low{animation-delay:-.84s}
+@keyframes lunar-rise{0%,22%,90%,100%{transform:scaleY(1)}42%{transform:scaleY(.15)}65%{transform:scaleY(1.45)}}
+.base-fill-phase{opacity:0;animation:inverse-ink 8s ease-in-out infinite}
+@keyframes inverse-ink{0%,34%,90%,100%{opacity:0}44%,78%{opacity:1}}
+.note-node{animation:node 3.8s ease-in-out infinite}
+.note-node:nth-of-type(odd){animation-delay:-1.4s}
+@keyframes node{0%,48%,100%{fill:currentColor}70%{fill:#fff3ae}}
+body[data-background=night] .orbit::before{animation:orbit-revolve 14s linear infinite;animation-play-state:var(--ambient-play)}
+body[data-background=night] .orbit::after{animation:corona 6s ease-in-out infinite;animation-play-state:var(--ambient-play)}
+body[data-background=night] .primary-1 .orbit::before{animation-direction:reverse;animation-delay:-4s}
+body[data-background=night] .weather-tile .orbit::before{animation-delay:-9s}
+@keyframes corona{0%,100%{transform:scale(.94);opacity:.83}50%{transform:scale(1.07);opacity:1}}
+
+/* The control surfaces turn first, then the dome fades through the new light. */
+body[data-ready] .scenery::after{transition:opacity 2.3s .35s cubic-bezier(.33,0,.22,1)}
+body[data-ready] :is(.paper,.dark-paper,.tile-title,.tile-label,.ledger,.recruitment-header,.left-mini,.daily-tab,.engine-display,.scene-shade){transition:color .5s,background-color .65s,box-shadow .4s,filter .2s}
+body.scene-shifting .orbit svg{animation:expose .82s ease-out both}
+body.scene-shifting .recruit-choice .dark-orbit{animation:expose .8s ease-out .08s both}
+@keyframes expose{0%{opacity:.08;scale:.82}55%{opacity:.92;scale:1.04}100%{opacity:1;scale:1}}
+body.scene-shifting .scene-controls button:nth-child(2) svg{animation:orbit-revolve .68s ease-in-out}
+.banner-illustration,.tile .orbit svg,.left-mini svg,.store-tile .dark-orbit svg{transition:transform .52s cubic-bezier(.2,.78,.23,1)}
+.featured-link:hover .banner-illustration{transform:scale(1.08) translate(-3%,-3%)}
+.tile:is(:hover,:focus-within) .orbit svg,.left-mini:hover svg{transform:scale(1.055)}
+.store-tile:hover .dark-orbit svg{transform:rotate(-14deg)}
+body.motion-paused,body:has(dialog[open]),body:has(#search-input:focus,#note:focus),body.scenery-only{--ambient-play:paused}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

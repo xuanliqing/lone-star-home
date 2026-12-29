@@ -1,0 +1,166 @@
+@media(max-width:900px) and (orientation:portrait){
+ #viewport{padding:0 14px 28px}
+ .stage{display:flex;flex-direction:column;max-width:630px;margin:auto}
+ .left-ui{position:static;display:contents;transform:none}
+ .quick-menu{order:0;position:relative;top:auto;left:auto;gap:17px;padding-top:12px;padding-bottom:8px;z-index:4;width:max-content}
+ .quick-menu :is(button,a){display:grid;place-items:center;width:40px;height:40px}
+ .quick-menu svg{width:32px;height:32px}
+ .home-assistant{width:288px;height:335px;left:auto;right:-63px;top:-41px}
+ .assistant-art{inset:0}
+ .home-assistant[data-scene=true] #assistant-canvas{
+  mask-image:linear-gradient(90deg,transparent,#000 15% 89%,transparent),linear-gradient(transparent,#000 12% 64%,transparent 85%);
+  mask-composite:intersect
+ }
+ .assistant-touch{left:28%;top:32%;width:42%;height:40%}
+ .assistant-caption{left:auto;right:67px;bottom:45px;min-width:0;padding:4px;gap:0;background:#18151dc2}
+ .assistant-name,#assistant-status,.ledger,.daily-tab,.terminal-status{display:none}
+ .scene-shade{background:radial-gradient(ellipse 82% 280px at 6% 118px,#19172582,transparent)}
+ .assistant-actions button{padding:7px 5px;font-size:12px}
+ .identity{position:relative;top:0;width:164px;height:195px;text-align:left;z-index:2;order:1}
+ .identity-ring{width:116px;height:106px;top:-5px;left:3px}
+ .clock{font-size:40px;line-height:67px;letter-spacing:-2px;width:135px;text-align:center}
+ .clock-seconds{font-size:17px}
+ .local-time{margin-left:-14px;width:146px;height:31px;font-size:13px;line-height:31px;padding-left:23px}
+ .identity p{font-size:20px;margin:13px 0 4px}
+ .identity-date,#time-zone{display:block;font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .scene-controls{top:70px;left:auto;right:0;display:grid;gap:7px;z-index:2}
+ .scene-controls button{width:36px;height:36px}
+ .scene-controls svg{width:23px;height:23px}
+ .right-ui{order:2;position:relative;top:auto;scale:none;width:100%;height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;pointer-events:auto}
+ .plane{position:relative;transform:none!important;width:auto!important;height:auto!important}
+ .terminal,.empty-slot,.warehouse{grid-column:1/-1}
+ .terminal{height:272px!important}
+ .sanity-dial{width:121px;height:150px;top:5px;left:0}
+ .sanity-number{top:21px;font-size:42px;letter-spacing:-1.6px}
+ .sanity-caption{bottom:25px;font-size:8px}
+ .sanity-caption b{font-size:13px}
+ .dial-plus{top:69px;left:-10px;width:23px;height:27px}
+ .dial-plus span{font-size:20px;-webkit-text-stroke:1px}
+ #focus-state{font-size:10px;bottom:-5px}
+ .search-content{top:5px;left:128px;right:10px;width:auto}
+ .engine-display,.engine-display:lang(zh-CN){font-size:35px;top:3px;letter-spacing:-2px}
+ .terminal-line{top:44px;height:4px}
+ .engines{top:50px;gap:3px}
+ .engines button{font-size:clamp(10px,3.2vw,15px);line-height:29px}
+ .search-content::after{display:none}
+ #search-form{top:91px;height:51px}
+ #search-input{padding:0 4px;font-size:15px}
+ #search-form>button{width:32px;height:40px}
+ #search-form>button svg{width:19px}
+ .recent-searches{top:142px;max-height:32vh}
+ .recent-item{font-size:14px}
+ .event-banners{top:165px;left:10px;right:10px;bottom:10px;width:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr;gap:8px}
+ .featured-link{padding:7px;justify-content:flex-end}
+ .featured-link strong{font-size:clamp(22px,6.8vw,34px);letter-spacing:-1px;max-width:100%}
+ .featured-link small{font-size:7px;letter-spacing:1.5px}
+ .banner-illustration{top:-31px;width:74%}
+ .featured-3{background:linear-gradient(175deg,#74acb0,#f8d7a4 68%)}
+ .featured-3 strong,.featured-3 small{text-shadow:1px 1px 4px #fff1bd}
+ .edit-featured,.edit-shortcut{width:28px;height:28px;font-size:17px;opacity:.84}
+ .edit-shortcut{top:4px;right:3px;background:transparent;box-shadow:none;color:var(--muted)}
+ .edit-featured{top:3px;right:3px}
+ .tile{min-height:120px}
+ .tile-title,.primary-1 .tile-title,.weather-tile .tile-title,.mission-tile .tile-title{font-size:clamp(22px,6.25vw,31px);letter-spacing:-1.3px;max-width:calc(100% - 34px);top:9px}
+ .project,.edge-mark{display:none}
+ .tile-label{font-size:19px;left:8px;bottom:8px;max-width:48%}
+ .tile-label i{margin-left:0;scale:.67}
+ .tile-status{font-size:11px;top:48px;max-width:43%}
+ .tile .orbit,.primary-1 .orbit{width:96px;height:96px;right:-7px;top:68px}
+ .orbit svg{height:70%;width:70%}
+ .empty-slot{min-height:39px;display:flex;align-items:center;justify-content:center}
+ .empty-slot span{font-size:25px}
+ .empty-slot small{font-size:15px}
+ .store-tile,.recruitment{min-height:124px;margin-bottom:9px}
+ .store-tile .dark-orbit{width:83px;height:90px;left:0;top:10px}
+ .store-tile .dark-orbit::after{display:none}
+ .store-tile>strong{font-size:clamp(23px,6.4vw,30px);right:8px;top:46px}
+ .store-label{font-size:19px;bottom:10px}
+ .recruitment-header{height:28px;font-size:11px}
+ .recruitment-header b{font-size:12px}
+ .recruitment-header span,.recruitment::before,.recruitment::after{display:none}
+ .recruit-choice{top:28px;width:50%;background-size:100% 23px}
+ .headhunt{left:50%}
+ .recruit-choice .dark-orbit{top:0;left:50%;translate:-50% 0;width:67px;height:70px}
+ .recruit-choice>span:last-child{font-size:clamp(13px,3.65vw,18px);left:0;right:0;text-align:center;bottom:8px}
+ .warehouse{min-height:57px}
+ .warehouse svg{top:1px;left:9px;width:53px;height:53px}
+ .warehouse>span{bottom:17px;left:78px;font-size:19px}
+ .base-badge{position:absolute;top:auto;left:auto;bottom:176px;right:-4px;width:78px!important;height:26px!important;padding:0 7px}
+ .base-badge b{font-size:18px}
+ .weather-icon svg{width:20px;height:20px}
+ .weather-icon::after{display:none}
+ .notes-dock{position:relative;left:auto;top:auto;width:100%;height:127px;padding:20px 14px 8px;order:3;margin:23px 0 12px;z-index:3}
+ .notes-dock textarea{font-size:17px;height:71px}
+ .notes-bottom{gap:8px;font-size:11px}
+ .left-mini,.scenery-card,.left-mini.archives{position:relative;width:100%;height:72px;left:auto;top:auto;order:4;margin-top:8px;z-index:3}
+ .scenery-card{height:110px}
+ .scenery-title{top:14px;font-size:45px;letter-spacing:-2px}
+ .scenery-title span{font-size:39px;letter-spacing:-3px}
+ .scenery-bar{font-size:13px}
+ .breaking{font-size:12px}
+ .left-mini svg{height:55px}
+ .left-mini b{font-size:18px}
+ .left-mini>span{font-size:20px}
+ .identity{pointer-events:none}
+}
+@media(max-width:360px) and (orientation:portrait){
+ .search-content{left:104px;right:6px}
+ #search-input{font-size:12px}
+ .sanity-dial{width:101px;top:7px}
+ .sanity-number{top:29px;font-size:36px}
+ .sanity-caption{bottom:31px}
+ .tile .orbit,.primary-1 .orbit{width:76px;height:82px}
+ .tile-label{font-size:17px}
+ .store-tile .dark-orbit{width:62px}
+ .store-tile>strong{font-size:19px;right:6px}
+ .featured-link strong{font-size:20px}
+ .engines button{font-size:10px}
+ .engine-display,.engine-display:lang(zh-CN){font-size:32px}
+}
+
+/* In a narrow desktop window, keep both banners beside the dial and the
+   lower buttons alongside the scene preview. */
+@media(min-width:600px) and (max-width:900px) and (orientation:portrait){
+ .stage{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);column-gap:11px}
+ .quick-menu,.identity,.right-ui,.notes-dock{grid-column:1/-1}
+ .home-assistant{width:392px;height:431px;right:-28px;top:-56px}
+ .assistant-caption{bottom:83px;right:33px;gap:18px;padding:5px 10px}
+ .assistant-name{display:grid}
+ .assistant-name b{font-size:17px}
+ .assistant-name small{font-size:11px}
+ .identity{height:244px;width:230px}
+ .clock{width:170px;font-size:49px;line-height:87px}
+ .identity-ring{height:135px;width:148px}
+ .identity p{margin-top:24px;font-size:26px}
+ .identity-date,#time-zone{font-size:13px}
+ .local-time{width:165px;height:39px;font-size:16px;line-height:39px}
+ .scene-controls{top:110px}
+ .ledger{grid-column:1/-1;display:flex;gap:25px;min-height:37px;padding:0 15px;background:linear-gradient(90deg,#2e3440ac,#51586563)}
+ .ledger-date{display:none}
+ .ledger button{font-size:23px;gap:6px}
+ .ledger button svg{width:32px;height:35px}
+ .ledger small{font-size:15px}
+ .ledger i{scale:.57;margin:-6px}
+ .terminal{height:174px!important}
+ .sanity-dial{width:141px;height:176px;top:0}
+ .sanity-number{font-size:51px;top:24px}
+ .sanity-caption{font-size:10px;bottom:27px}
+ .sanity-caption b{font-size:15px}
+ .dial-plus{top:78px}
+ .search-content{left:145px;right:36%;top:11px}
+ .event-banners{top:10px;left:auto;width:33%;grid-template-columns:auto;grid-template-rows:repeat(2,minmax(0,1fr))}
+ .engines button{font-size:14px}
+ .featured-link{justify-content:center}
+ .featured-link strong{font-size:26px}
+ .banner-illustration{width:57%;top:0}
+ .tile .orbit,.primary-1 .orbit{width:131px;height:131px;top:60px;right:1%}
+ .tile-title,.primary-1 .tile-title,.weather-tile .tile-title,.mission-tile .tile-title{max-width:55%}
+ .tile-label{font-size:22px;bottom:14px}
+ .store-tile .dark-orbit{width:126px;height:123px;top:0;left:15px}
+ .store-tile>strong{font-size:36px;top:36px;right:20px}
+ .store-label{font-size:23px;right:19px}
+ .scenery-card{height:152px;grid-row:span 2}
+ .scenery-title{font-size:61px}
+ .scenery-title span{font-size:53px}
+ .left-mini{grid-column:2}
+}
